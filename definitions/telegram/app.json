@@ -1,0 +1,18 @@
+{
+  "name": "TELEGRAM",
+  "display_name": "Telegram",
+  "provider": "Telegram",
+  "display_description": "Telegram user API for accessing your personal chats.",
+  "description": "Telegram user API connector using MTProto. Access your personal chats, groups, and channels. Requires API ID and Hash from my.telegram.org, plus phone verification.",
+  "security_schemes": {
+    "mtproto": {
+      "api_id": "{{ TELEGRAM_API_ID }}",
+      "api_hash": "{{ TELEGRAM_API_HASH }}",
+      "description": "Telegram MTProto user authentication"
+    }
+  },
+  "default_security_credentials_by_scheme": {},
+  "categories": ["Communication"],
+  "visibility": "public",
+  "active": true
+}

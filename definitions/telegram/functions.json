@@ -1,0 +1,216 @@
+[
+  {
+    "name": "TELEGRAM__GET_ME",
+    "description": "Get your Telegram account information.",
+    "tags": ["user", "info"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "TELEGRAM__GET_DIALOGS",
+    "description": "List your chats (private chats, groups, channels). Returns chat ID, name, unread count.",
+    "tags": ["chats", "dialogs"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of dialogs to return (default 20)",
+          "default": 20
+        }
+      },
+      "visible": ["limit"]
+    }
+  },
+  {
+    "name": "TELEGRAM__GET_MESSAGES",
+    "description": "Get messages from a chat. Use chat_id from GET_DIALOGS or a username like @username.",
+    "tags": ["messages", "chat"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "type": ["integer", "string"],
+          "description": "Chat ID (number) or username (@username)"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of messages to return (default 20)",
+          "default": 20
+        }
+      },
+      "required": ["chat_id"],
+      "visible": ["chat_id", "limit"]
+    }
+  },
+  {
+    "name": "TELEGRAM__SEND_MESSAGE",
+    "description": "Send a message to a chat, group, or channel.",
+    "tags": ["messages", "send"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "type": ["integer", "string"],
+          "description": "Chat ID or username to send message to"
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text to send"
+        },
+        "reply_to": {
+          "type": "integer",
+          "description": "Message ID to reply to (optional)"
+        }
+      },
+      "required": ["chat_id", "text"],
+      "visible": ["chat_id", "text", "reply_to"]
+    }
+  },
+  {
+    "name": "TELEGRAM__GET_ENTITY",
+    "description": "Get information about a user, chat, or channel by ID or username.",
+    "tags": ["user", "chat", "info"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "entity": {
+          "type": ["integer", "string"],
+          "description": "User/chat ID or username (@username)"
+        }
+      },
+      "required": ["entity"],
+      "visible": ["entity"]
+    }
+  },
+  {
+    "name": "TELEGRAM__SEARCH_MESSAGES",
+    "description": "Search for messages containing text. Searches all chats if chat_id not specified.",
+    "tags": ["messages", "search"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Text to search for"
+        },
+        "chat_id": {
+          "type": ["integer", "string"],
+          "description": "Limit search to specific chat (optional)"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum results (default 20)",
+          "default": 20
+        }
+      },
+      "required": ["query"],
+      "visible": ["query", "chat_id", "limit"]
+    }
+  },
+  {
+    "name": "TELEGRAM__FORWARD_MESSAGES",
+    "description": "Forward messages from one chat to another.",
+    "tags": ["messages", "forward"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "from_chat_id": {
+          "type": ["integer", "string"],
+          "description": "Source chat ID or username"
+        },
+        "to_chat_id": {
+          "type": ["integer", "string"],
+          "description": "Destination chat ID or username"
+        },
+        "message_ids": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "Array of message IDs to forward"
+        }
+      },
+      "required": ["from_chat_id", "to_chat_id", "message_ids"],
+      "visible": ["from_chat_id", "to_chat_id", "message_ids"]
+    }
+  },
+  {
+    "name": "TELEGRAM__DELETE_MESSAGES",
+    "description": "Delete messages from a chat (for both sides if possible).",
+    "tags": ["messages", "delete"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "type": ["integer", "string"],
+          "description": "Chat ID or username"
+        },
+        "message_ids": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "Array of message IDs to delete"
+        }
+      },
+      "required": ["chat_id", "message_ids"],
+      "visible": ["chat_id", "message_ids"]
+    }
+  },
+  {
+    "name": "TELEGRAM__DOWNLOAD_MEDIA",
+    "description": "Download media from a message (photos, documents, etc).",
+    "tags": ["media", "download"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "type": ["integer", "string"],
+          "description": "Chat containing the message"
+        },
+        "message_id": {
+          "type": "integer",
+          "description": "Message ID with media"
+        }
+      },
+      "required": ["chat_id", "message_id"],
+      "visible": ["chat_id", "message_id"]
+    }
+  }
+]

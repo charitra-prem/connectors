@@ -1,0 +1,312 @@
+[
+  {
+    "name": "GMAIL__SEND_EMAIL",
+    "description": "Send a new email. Required fields: 'recipient' (email address), 'body' (text content). Optional: 'subject', 'cc', 'bcc'. The 'sender' defaults to 'me'. IMPORTANT: Always confirm recipient with user before sending.",
+    "tags": ["email"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "sender": {
+          "type": "string",
+          "description": "The user's email address where the email will be sent from. The special value me can be used to indicate the authenticated user.",
+          "default": "me"
+        },
+        "recipient": {
+          "type": "string",
+          "description": "The email address of the recipient.",
+          "format": "email"
+        },
+        "body": {
+          "type": "string",
+          "description": "The body content of the email, for now only plain text is supported."
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject of the email."
+        },
+        "cc": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "email"
+          },
+          "description": "The email addresses of the cc recipients."
+        },
+        "bcc": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "email"
+          },
+          "description": "The email addresses of the bcc recipients."
+        }
+      },
+      "required": ["sender", "recipient", "body"],
+      "visible": ["sender", "recipient", "subject", "body", "cc", "bcc"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "GMAIL__REPLY_EMAIL",
+    "description": "Reply to an existing email within its conversation thread. Required fields: 'thread_id' (from original message), 'recipient' (email address), 'body' (text content). Optional: 'message_id' (for proper threading), 'subject' (usually 'Re: original'), 'cc', 'sender' (defaults to 'me'). Use MESSAGES_BATCH_GET or THREADS_GET first to get thread_id and message_id.",
+    "tags": ["email"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "connector",
+    "protocol_data": {},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "sender": {
+          "type": "string",
+          "description": "The user's email address. The special value me can be used to indicate the authenticated user.",
+          "default": "me"
+        },
+        "thread_id": {
+          "type": "string",
+          "description": "The ID of the thread to reply to."
+        },
+        "message_id": {
+          "type": "string",
+          "description": "The Message-ID header of the email being replied to (for proper threading)."
+        },
+        "recipient": {
+          "type": "string",
+          "description": "The email address of the recipient (usually the original sender).",
+          "format": "email"
+        },
+        "body": {
+          "type": "string",
+          "description": "The body content of the reply email, plain text only."
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject of the reply (usually Re: original subject)."
+        },
+        "cc": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "email"
+          },
+          "description": "The email addresses of cc recipients."
+        }
+      },
+      "required": ["sender", "thread_id", "recipient", "body"],
+      "visible": ["sender", "thread_id", "message_id", "recipient", "subject", "body", "cc"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "GMAIL__MESSAGES_LIST",
+    "description": "Search and list emails. Returns message IDs (not content). Required fields: none. Optional: 'q' (Gmail search syntax: 'from:x@y.com', 'is:unread', 'subject:keyword', 'after:2024/01/01'), 'maxResults', 'labelIds', 'pageToken'. **WORKFLOW: Use this to get IDs, then MESSAGES_BATCH_GET to fetch full content in one call.**",
+    "tags": ["email", "messages"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users/me/messages",
+      "server_url": "https://gmail.googleapis.com/gmail/v1"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "maxResults": {
+              "type": "integer",
+              "description": "Maximum number of messages to return. Default is 100.",
+              "maximum": 500,
+              "default": 100
+            },
+            "pageToken": {
+              "type": "string",
+              "description": "Page token to retrieve a specific page of results"
+            },
+            "q": {
+              "type": "string",
+              "description": "Only return messages matching the specified query. NORMAL GMAIL SEARCH QUERY PARAMETERS (e.g., 'from:user@example.com', 'is:unread from:xyz@abc.com', 'subject:meeting', etc)."
+            },
+            "labelIds": {
+              "type": "array",
+              "description": "Only return messages with labels that match all of the specified label IDs (e.g., INBOX, SENT, UNREAD).",
+              "items": {
+                "type": "string"
+              }
+            },
+            "includeSpamTrash": {
+              "type": "boolean",
+              "description": "Include messages from SPAM and TRASH in the results.",
+              "default": false
+            }
+          },
+          "required": [],
+          "visible": ["maxResults", "pageToken", "q", "labelIds", "includeSpamTrash"],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "GMAIL__MESSAGES_BATCH_GET",
+    "description": "Fetch full email content for multiple IDs in one request. Required fields: 'ids' (array of message IDs from MESSAGES_LIST). Optional: 'format' ('full'|'metadata'|'minimal'). Response starts with '_summary' - if you see it, ALL data is present. **NEVER call again after seeing _summary.**",
+    "tags": ["email", "messages", "batch"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest_batch",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users/me/messages/{id}",
+      "server_url": "https://gmail.googleapis.com/gmail/v1",
+      "batch_parameter": "ids",
+      "path_parameter": "id",
+      "max_batch_size": 100
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Array of message IDs to retrieve (max 100). Get these IDs from MESSAGES_LIST first."
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "format": {
+              "type": "string",
+              "description": "The format to return messages in: 'full' (default, complete message), 'metadata' (headers only), 'minimal' (IDs only)",
+              "enum": ["full", "metadata", "minimal"],
+              "default": "full"
+            }
+          },
+          "visible": ["format"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["ids"],
+      "visible": ["ids", "query"],
+      "additionalProperties": false
+    },
+    "response_transform": {
+      "extract_fields": ["id", "threadId", "labelIds", "snippet"],
+      "filter_headers": ["From", "To", "Cc", "Bcc", "Subject", "Date", "Message-ID", "In-Reply-To"],
+      "max_field_length": 2000
+    }
+  },
+  {
+    "name": "GMAIL__THREADS_LIST",
+    "description": "List email conversation threads. Required fields: none. Optional: 'q' (Gmail search syntax), 'maxResults', 'labelIds', 'pageToken'. Returns thread IDs - use THREADS_GET to fetch all messages in a thread. Better than MESSAGES_LIST when viewing complete conversations.",
+    "tags": ["email", "threads"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users/me/threads",
+      "server_url": "https://gmail.googleapis.com/gmail/v1"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "maxResults": {
+              "type": "integer",
+              "description": "Maximum number of threads to return. Default is 100.",
+              "default": 100
+            },
+            "pageToken": {
+              "type": "string",
+              "description": "Page token to retrieve a specific page of results"
+            },
+            "q": {
+              "type": "string",
+              "description": "Only return threads matching the specified query. Supports Gmail search syntax."
+            },
+            "labelIds": {
+              "type": "array",
+              "description": "Only return threads with labels that match all of the specified label IDs.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "includeSpamTrash": {
+              "type": "boolean",
+              "description": "Include threads from SPAM and TRASH in the results.",
+              "default": false
+            }
+          },
+          "required": [],
+          "visible": ["maxResults", "pageToken", "q", "labelIds", "includeSpamTrash"],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "GMAIL__THREADS_GET",
+    "description": "Fetch all messages in a conversation thread. Required fields: 'id' (thread ID from MESSAGES_BATCH_GET or THREADS_LIST, passed in path.id). Optional: 'format' ('full'|'metadata'|'minimal'). Returns complete thread with all replies.",
+    "tags": ["email", "threads"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users/me/threads/{id}",
+      "server_url": "https://gmail.googleapis.com/gmail/v1"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "description": "Path parameters",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The ID of the thread to retrieve"
+            }
+          },
+          "required": ["id"],
+          "visible": ["id"],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "format": {
+              "type": "string",
+              "description": "The format to return the messages in: 'full' (complete), 'metadata' (headers only), 'minimal' (IDs only)",
+              "enum": ["full", "metadata", "minimal"],
+              "default": "full"
+            }
+          },
+          "required": [],
+          "visible": ["format"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["path"],
+      "visible": ["path", "query"],
+      "additionalProperties": false
+    }
+  }
+]

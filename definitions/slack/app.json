@@ -1,0 +1,26 @@
+{
+  "name": "SLACK",
+  "display_name": "Slack",
+  "provider": "Slack Technologies, LLC, a Salesforce company.",
+  "display_description": "Slack connector for team messaging and collaboration.",
+  "description": "Slack connector for team messaging and collaboration.\n\nCRITICAL RULES - FOLLOW EXACTLY:\n1. API responses are DETERMINISTIC - same call = same result. NEVER retry hoping for different data.\n2. PAGINATION: If response has 'next_cursor', use it to get more pages. When next_cursor is empty/missing, you have ALL data.\n3. NOT FOUND: If you've checked ALL pages and item isn't there, STOP and tell user it doesn't exist or isn't accessible.\n4. BATCH USERS: Use USERS_INFO_BATCH (up to 50 IDs) instead of multiple USERS_INFO calls.\n5. FIND CHANNEL: Call CONVERSATIONS_LIST, paginate through ALL results, search locally. If not found after all pages = channel doesn't exist.\n6. FIND USER: Search USERS_LIST results locally, or use USERS_LOOKUP_BY_EMAIL if you have email.\n\nChannel IDs: C (public), G (private), D (DM). User IDs start with U.",
+  "security_schemes": {
+    "oauth2": {
+      "location": "header",
+      "name": "Authorization",
+      "prefix": "Bearer",
+      "client_id": "{{ SLACK_CLIENT_ID }}",
+      "client_secret": "{{ SLACK_CLIENT_SECRET }}",
+      "scope": "channels:history channels:read chat:write groups:history groups:read im:history im:read mpim:history mpim:read search:read team:read users:read users:read.email",
+      "scope_parameter": "user_scope",
+      "token_endpoint_auth_method": "client_secret_post",
+      "authorize_url": "https://slack.com/oauth/v2/authorize",
+      "access_token_url": "https://slack.com/api/oauth.v2.access",
+      "refresh_token_url": "https://slack.com/api/oauth.v2.access"
+    }
+  },
+  "default_security_credentials_by_scheme": {},
+  "categories": ["Communication"],
+  "visibility": "public",
+  "active": true
+}

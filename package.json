@@ -1,0 +1,38 @@
+{
+  "name": "pcci-connector-bmm",
+  "version": "0.1.0",
+  "description": "Standalone Connector API for PCCI - OAuth flows, credential management, and connector execution",
+  "type": "module",
+  "main": "src/index.ts",
+  "bin": {
+    "pcci-connector": "./src/cli/index.ts"
+  },
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "cli": "bun run src/cli/index.ts",
+    "lint": "biome check --write .",
+    "tunnel": "cloudflared tunnel --config ~/.cloudflared/config-connector.yml run",
+    "example": "bun run examples/openai-example.ts",
+    "example:py": "python examples/openai_example.py"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^1.2.1",
+    "@noble/hashes": "^1.7.1",
+    "commander": "^13.1.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "input": "^1.0.1",
+    "mustache": "^4.2.0",
+    "open": "^10.1.0",
+    "openai": "^4.77.0",
+    "telegram": "^2.26.22"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "@types/bun": "latest",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.0",
+    "@types/mustache": "^4.2.6"
+  }
+}

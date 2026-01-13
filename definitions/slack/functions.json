@@ -1,0 +1,631 @@
+[
+  {
+    "name": "SLACK__CONVERSATIONS_LIST",
+    "description": "List accessible channels. Optional: 'types' (default: public_channel,private_channel), 'limit', 'cursor'. PAGINATION: If response has response_metadata.next_cursor, call again with that cursor. When next_cursor is empty = ALL channels retrieved. IMPORTANT: After checking ALL pages, if channel not found = it doesn't exist or user lacks access. Do NOT keep retrying with different parameters.",
+    "tags": ["channels", "conversations"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/conversations.list",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "description": "Pagination cursor for fetching next page of results"
+            },
+            "exclude_archived": {
+              "type": "boolean",
+              "description": "Exclude archived channels from the list",
+              "default": false
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of items to return (max 1000)",
+              "default": 100
+            },
+            "types": {
+              "type": "string",
+              "description": "Comma-separated channel types: public_channel, private_channel, mpim (group DM), im (DM)",
+              "default": "public_channel,private_channel"
+            }
+          },
+          "required": [],
+          "visible": ["cursor", "exclude_archived", "limit", "types"],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__CONVERSATIONS_INFO",
+    "description": "Get channel metadata. Required fields: 'channel' (channel ID like C1234567890). Optional: 'include_num_members'. Returns name, topic, purpose, member count, archived status.",
+    "tags": ["channels", "conversations"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/conversations.info",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/x-www-form-urlencoded"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "description": "Channel ID to get information about (e.g., C1234567890)"
+            },
+            "include_num_members": {
+              "type": "boolean",
+              "description": "Include the member count for the channel",
+              "default": true
+            }
+          },
+          "required": ["channel"],
+          "visible": ["channel", "include_num_members"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "query"],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__CONVERSATIONS_HISTORY",
+    "description": "Read messages from a channel. Required: 'channel' (ID). Optional: 'limit' (default 100), 'oldest'/'latest' (Unix timestamps), 'cursor'. Returns messages with user IDs - use USERS_INFO_BATCH to resolve names for all users in ONE call. Message 'ts' is both timestamp and ID.",
+    "tags": ["messages", "history"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/conversations.history",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/x-www-form-urlencoded"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "description": "Channel ID to fetch history from"
+            },
+            "cursor": {
+              "type": "string",
+              "description": "Pagination cursor for next page"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of messages to return",
+              "default": 100
+            },
+            "oldest": {
+              "type": "string",
+              "description": "Only messages after this Unix timestamp"
+            },
+            "latest": {
+              "type": "string",
+              "description": "Only messages before this Unix timestamp"
+            },
+            "inclusive": {
+              "type": "boolean",
+              "description": "Include messages with oldest/latest timestamp",
+              "default": false
+            }
+          },
+          "required": ["channel"],
+          "visible": ["channel", "cursor", "limit", "oldest", "latest", "inclusive"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "query"],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__CONVERSATIONS_REPLIES",
+    "description": "Read thread replies. Required fields: 'channel' (channel ID), 'ts' (parent message timestamp). Optional: 'limit', 'cursor'. Returns all replies including parent message.",
+    "tags": ["messages", "threads"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/conversations.replies",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/x-www-form-urlencoded"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "description": "Channel ID containing the thread"
+            },
+            "ts": {
+              "type": "string",
+              "description": "Timestamp of the thread's parent message"
+            },
+            "cursor": {
+              "type": "string",
+              "description": "Pagination cursor"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of replies to return",
+              "default": 100
+            }
+          },
+          "required": ["channel", "ts"],
+          "visible": ["channel", "ts", "cursor", "limit"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "query"],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__CONVERSATIONS_MEMBERS",
+    "description": "List channel members. Required fields: 'channel' (channel ID). Optional: 'limit', 'cursor'. Returns user IDs (e.g., U1234567890) - use USERS_INFO for details.",
+    "tags": ["channels", "members"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/conversations.members",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/json; charset=utf-8"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "description": "Channel ID to get members for"
+            },
+            "cursor": {
+              "type": "string",
+              "description": "Pagination cursor"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of members to return",
+              "default": 100
+            }
+          },
+          "required": ["channel"],
+          "visible": ["channel", "cursor", "limit"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "query"],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__CHAT_POST_MESSAGE",
+    "description": "Send a message. Required fields: 'channel' (channel ID or user ID for DM), 'text' (message content). Optional: 'thread_ts' (reply in thread), 'reply_broadcast', 'blocks', 'mrkdwn'. Supports formatting: *bold*, _italic_, `code`. IMPORTANT: Confirm channel with user before sending.",
+    "tags": ["messaging", "chat"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "POST",
+      "path": "/chat.postMessage",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/json; charset=utf-8"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "body": {
+          "type": "object",
+          "description": "Message content",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "description": "Channel ID, user ID (for DM), or channel name to post to"
+            },
+            "text": {
+              "type": "string",
+              "description": "Message text. Supports Slack mrkdwn formatting (*bold*, _italic_, ~strikethrough~, `code`, ```codeblock```, <url|link text>)"
+            },
+            "thread_ts": {
+              "type": "string",
+              "description": "Parent message timestamp to reply in a thread"
+            },
+            "reply_broadcast": {
+              "type": "boolean",
+              "description": "When replying in thread, also post to channel",
+              "default": false
+            },
+            "blocks": {
+              "type": "array",
+              "description": "Array of Block Kit blocks for rich message layouts",
+              "items": {
+                "type": "object"
+              }
+            },
+            "mrkdwn": {
+              "type": "boolean",
+              "description": "Enable Slack markdown formatting",
+              "default": true
+            },
+            "unfurl_links": {
+              "type": "boolean",
+              "description": "Unfurl (preview) URLs in the message"
+            },
+            "unfurl_media": {
+              "type": "boolean",
+              "description": "Unfurl media URLs"
+            }
+          },
+          "required": ["channel"],
+          "visible": [
+            "channel",
+            "text",
+            "thread_ts",
+            "reply_broadcast",
+            "blocks",
+            "mrkdwn",
+            "unfurl_links",
+            "unfurl_media"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "body"],
+      "visible": ["body"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__USERS_LIST",
+    "description": "List workspace members. Returns compact user data: id, name, real_name, email. PAGINATION: If response has response_metadata.next_cursor, call again with that cursor. When next_cursor is empty = ALL users retrieved. Search returned data locally by name/email. After ALL pages checked, if user not found = doesn't exist. Do NOT retry hoping for different results.",
+    "tags": ["users", "team"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users.list",
+      "server_url": "https://slack.com/api"
+    },
+    "response_transform": {
+      "array_path": "members",
+      "extract_fields": [
+        "id",
+        "name",
+        "real_name",
+        "profile.display_name",
+        "profile.email",
+        "deleted"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/x-www-form-urlencoded"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "description": "Pagination cursor"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum users to return (recommended: max 200)",
+              "default": 200
+            },
+            "include_locale": {
+              "type": "boolean",
+              "description": "Include user's locale in response",
+              "default": false
+            }
+          },
+          "required": [],
+          "visible": ["cursor", "limit", "include_locale"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header"],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__USERS_INFO",
+    "description": "Get user profile. Required fields: 'user' (user ID like U1234567890). Returns full name, email, job title, status, timezone, profile picture.",
+    "tags": ["users"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users.info",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/x-www-form-urlencoded"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "user": {
+              "type": "string",
+              "description": "User ID to get info for (e.g., U1234567890)"
+            }
+          },
+          "required": ["user"],
+          "visible": ["user"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "query"],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__USERS_INFO_BATCH",
+    "description": "Get profiles for multiple users at once (up to 50). Required: 'user_ids' (array of user IDs). Returns compact user info: id, name, real_name, email. Use this instead of calling USERS_INFO multiple times!",
+    "tags": ["users", "batch"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest_batch",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users.info",
+      "server_url": "https://slack.com/api",
+      "batch_parameter": "user_ids",
+      "path_parameter": "user",
+      "query_parameter": true,
+      "max_batch_size": 50
+    },
+    "response_transform": {
+      "extract_fields": [
+        "user.id",
+        "user.name",
+        "user.real_name",
+        "user.profile.email",
+        "user.profile.display_name",
+        "user.deleted"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user_ids": {
+          "type": "array",
+          "description": "Array of user IDs to fetch (max 50)",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["user_ids"],
+      "visible": ["user_ids"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__USERS_LOOKUP_BY_EMAIL",
+    "description": "Find a user by their email address. Required: 'email'. Returns user ID and profile. Use this when you know someone's email but not their Slack ID.",
+    "tags": ["users"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "GET",
+      "path": "/users.lookupByEmail",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/x-www-form-urlencoded"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "description": "Query parameters",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Email address to look up"
+            }
+          },
+          "required": ["email"],
+          "visible": ["email"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "query"],
+      "visible": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "SLACK__CONVERSATIONS_OPEN",
+    "description": "Open or get a DM conversation with a user. Required: 'users' (comma-separated user IDs, or single user ID for 1:1 DM). Returns channel ID for the DM that can be used with CHAT_POST_MESSAGE.",
+    "tags": ["conversations", "dm"],
+    "visibility": "public",
+    "active": true,
+    "protocol": "rest",
+    "protocol_data": {
+      "method": "POST",
+      "path": "/conversations.open",
+      "server_url": "https://slack.com/api"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "description": "Headers",
+          "properties": {
+            "Content-Type": {
+              "type": "string",
+              "default": "application/json; charset=utf-8"
+            }
+          },
+          "required": ["Content-Type"],
+          "visible": [],
+          "additionalProperties": false
+        },
+        "body": {
+          "type": "object",
+          "description": "Request body",
+          "properties": {
+            "users": {
+              "type": "string",
+              "description": "Comma-separated list of user IDs. For 1:1 DM use single user ID."
+            },
+            "return_im": {
+              "type": "boolean",
+              "description": "Return the full IM object",
+              "default": false
+            }
+          },
+          "required": ["users"],
+          "visible": ["users", "return_im"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["header", "body"],
+      "visible": ["body"],
+      "additionalProperties": false
+    }
+  }
+]
